@@ -1,170 +1,169 @@
-import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
+import { useLang } from '../i18n/LanguageContext'
+import type { Lang } from '../i18n/LanguageContext'
+import { ui } from '../i18n/strings'
 
 const NAV_ITEMS = [
-  { label: 'About', href: '#about', id: 'about' },
-  { label: 'Projects', href: '#projects', id: 'projects' },
-  { label: 'Skills', href: '#skills', id: 'skills' },
-  { label: 'Experience', href: '#experience', id: 'experience' },
-  { label: 'Contact', href: '#contact', id: 'contact' },
+  { id: 'about', label: ui.nav.about },
+  { id: 'experience', label: ui.nav.experience },
+  { id: 'skills', label: ui.nav.skills },
+  { id: 'projects', label: ui.nav.projects },
+  { id: 'education', label: ui.nav.education },
+  { id: 'contact', label: ui.nav.contact },
 ]
 
+function LanguageSwitch() {
+  const { lang, setLang, t } = useLang()
+  const options: Lang[] = ['en', 'fr']
+  return (
+    <div
+      role="group"
+      aria-label={t(ui.nav.language)}
+      className="flex items-center rounded-full border border-line bg-white p-0.5"
+    >
+      {options.map(option => (
+        <button
+          key={option}
+          type="button"
+          onClick={() => setLang(option)}
+          aria-pressed={lang === option}
+          lang={option}
+          className={`px-2.5 py-1 rounded-full font-mono text-[11px] font-medium tracking-wider transition-colors cursor-pointer ${
+            lang === option ? 'bg-navy-900 text-white' : 'text-muted hover:text-ink'
+          }`}
+        >
+          {option.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export default function Navbar() {
+  const { t } = useLang()
   const [scrolled, setScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40)
+    const onScroll = () => setScrolled(window.scrollY > 16)
+    onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
-    const sections = NAV_ITEMS.map(item => document.getElementById(item.id)).filter(Boolean) as HTMLElement[]
+    const sections = NAV_ITEMS.map(item => document.getElementById(item.id)).filter(
+      (el): el is HTMLElement => el !== null,
+    )
     const observer = new IntersectionObserver(
       entries => {
         for (const entry of entries) {
           if (entry.isIntersecting) setActive(entry.target.id)
         }
       },
-      { rootMargin: '-30% 0px -60% 0px' },
+      { rootMargin: '-35% 0px -60% 0px' },
     )
-    sections.forEach(s => observer.observe(s))
+    sections.forEach(section => observer.observe(section))
     return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? 'hidden' : ''
-    return () => { document.body.style.overflow = '' }
-  }, [mobileOpen])
+    document.body.style.overflow = open ? 'hidden' : ''
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-        scrolled
-          ? 'glass-strong border-b border-border shadow-sm py-0'
-          : 'bg-transparent py-1'
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+        scrolled || open
+          ? 'bg-white/85 backdrop-blur-lg border-b border-line'
+          : 'bg-transparent border-b border-transparent'
       }`}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 md:px-8 h-16 flex items-center justify-between">
-        <motion.a
-          href="#"
-          whileHover={{ scale: 1.02 }}
-          className="flex items-center gap-2.5 group"
-        >
-          <span className="w-7 h-7 rounded-lg bg-gradient-to-br from-accent-dim to-accent flex items-center justify-center text-[11px] font-bold text-text-primary font-mono">
+      <nav
+        aria-label={t(ui.nav.main)}
+        className="max-w-6xl mx-auto px-5 md:px-8 h-16 flex items-center justify-between gap-4"
+      >
+        <a href="#top" className="flex items-center gap-2.5 shrink-0" aria-label="Farah Banhakeia">
+          <span className="w-8 h-8 rounded-lg bg-navy-900 text-white flex items-center justify-center font-display text-[13px] font-bold">
             FB
           </span>
-          <span className="font-mono text-[12px] font-medium tracking-wider text-text-primary group-hover:text-accent-dim transition-colors hidden sm:inline">
-            FARAH BANHAKEIA
+          <span className="hidden sm:block font-display text-sm font-semibold text-ink">
+            Farah Banhakeia
           </span>
-        </motion.a>
+        </a>
 
-        <div className="hidden md:flex items-center gap-1">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="relative px-3 py-2 font-mono text-[11px] tracking-wider transition-colors"
-            >
-              <span className={active === item.id ? 'text-text-primary' : 'text-text-muted hover:text-text-primary'}>
-                {item.label}
-              </span>
-              {active === item.id && (
-                <motion.div
-                  layoutId="nav-active"
-                  className="absolute bottom-0 left-3 right-3 h-[2px] bg-gradient-to-r from-accent-dim to-accent rounded-full"
-                  transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
-                />
-              )}
-            </a>
+        <ul className="hidden lg:flex items-center gap-1">
+          {NAV_ITEMS.map(item => (
+            <li key={item.id}>
+              <a
+                href={`#${item.id}`}
+                aria-current={active === item.id ? 'true' : undefined}
+                className={`px-3 py-2 rounded-lg text-sm transition-colors ${
+                  active === item.id
+                    ? 'text-accent font-medium'
+                    : 'text-body hover:text-ink hover:bg-surface'
+                }`}
+              >
+                {t(item.label)}
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <div className="hidden md:flex items-center gap-1">
-          <a
-            href="https://github.com/farahbanhakeia"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-2 font-mono text-[10px] text-text-muted hover:text-accent transition-colors tracking-wider"
+        <div className="flex items-center gap-2">
+          <LanguageSwitch />
+          <button
+            type="button"
+            onClick={() => setOpen(v => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={t(open ? ui.nav.menuClose : ui.nav.menuOpen)}
+            className="lg:hidden w-10 h-10 rounded-lg flex items-center justify-center text-ink hover:bg-surface cursor-pointer"
           >
-            GitHub
-          </a>
-          <a
-            href="https://www.linkedin.com/in/farah-banhakeia-09591a41a/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-2 font-mono text-[10px] text-text-muted hover:text-accent transition-colors tracking-wider"
-          >
-            LinkedIn
-          </a>
-          <a
-            href="mailto:farahbanhakeia01@gmail.com"
-            className="ml-2 px-4 py-1.5 font-mono text-[10px] text-text-primary bg-gradient-to-r from-accent-dim to-accent rounded-full tracking-wider hover:shadow-md hover:shadow-accent/20 transition-all"
-          >
-            Contact
-          </a>
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
-
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden p-2 text-text-muted hover:text-text-primary transition-colors"
-          aria-label="Toggle menu"
-        >
-          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
-      </div>
+      </nav>
 
       <AnimatePresence>
-        {mobileOpen && (
+        {open && (
           <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden fixed inset-0 top-16 glass-strong z-30"
+            id="mobile-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="lg:hidden overflow-hidden bg-white border-t border-line"
           >
-            <div className="flex flex-col items-center justify-center h-full gap-6 -mt-16">
-              {NAV_ITEMS.map((item, i) => (
-                <motion.a
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: i * 0.05 }}
-                  className={`font-mono text-sm tracking-wider transition-colors ${
-                    active === item.id ? 'text-accent-dim' : 'text-text-secondary hover:text-text-primary'
-                  }`}
-                >
-                  {item.label}
-                </motion.a>
+            <ul className="px-5 py-4 space-y-1">
+              {NAV_ITEMS.map(item => (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    onClick={() => setOpen(false)}
+                    className={`block px-3 py-3 rounded-lg text-base ${
+                      active === item.id ? 'text-accent font-medium bg-accent-soft' : 'text-ink'
+                    }`}
+                  >
+                    {t(item.label)}
+                  </a>
+                </li>
               ))}
-              <div className="h-px w-12 bg-accent/30 mt-2" />
-              <div className="flex gap-6">
-                <a
-                  href="https://github.com/farahbanhakeia"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-mono text-xs text-text-muted hover:text-accent transition-colors"
-                >
-                  GitHub
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/farah-banhakeia-09591a41a/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-mono text-xs text-text-muted hover:text-accent transition-colors"
-                >
-                  LinkedIn
-                </a>
-              </div>
-            </div>
+            </ul>
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </header>
   )
 }

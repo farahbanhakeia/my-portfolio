@@ -1,141 +1,190 @@
-import { motion, AnimatePresence } from 'framer-motion'
-import { X, ExternalLink } from 'lucide-react'
+import { useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
+import { Check, ExternalLink, X } from 'lucide-react'
 import type { Project } from '../data/projects'
-import AnimatedSchema from './AnimatedSchema'
+import { useLang } from '../i18n/LanguageContext'
+import { ui } from '../i18n/strings'
+import { GithubIcon, TechIcon } from './Icons'
+import { PipelineDiagram } from './ProjectCover'
 
 interface ProjectModalProps {
-  project: Project | null
+  project: Project
   onClose: () => void
 }
 
-const sectionLabels = [
-  { key: 'problem', num: '01', label: 'PROBLEM', icon: '?' },
-  { key: 'objective', num: '02', label: 'OBJECTIVE', icon: '>' },
-  { key: 'architecture', num: '03', label: 'ARCHITECTURE', icon: '#' },
-  { key: 'methodology', num: '04', label: 'METHODOLOGY', icon: '~' },
-  { key: 'implementation', num: '05', label: 'IMPLEMENTATION', icon: '{' },
-  { key: 'experiments', num: '06', label: 'EXPERIMENTS', icon: '%' },
-  { key: 'results', num: '07', label: 'RESULTS', icon: '*' },
-  { key: 'limitations', num: '08', label: 'LIMITATIONS', icon: '!' },
-  { key: 'futureWork', num: '09', label: 'FUTURE WORK', icon: '+' },
-] as const
+const linkClass =
+  'inline-flex items-center gap-2 rounded-xl border border-line-strong px-5 py-3 text-sm font-semibold text-ink hover:border-accent hover:text-accent'
 
 export default function ProjectModal({ project, onClose }: ProjectModalProps) {
+  const { t } = useLang()
+  const p = ui.projects
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    document.body.style.overflow = 'hidden'
+    closeRef.current?.focus()
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose()
+        return
+      }
+      if (e.key !== 'Tab' || !dialogRef.current) return
+      const focusable = dialogRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      previouslyFocused?.focus()
+    }
+  }, [onClose])
+
   return (
-    <AnimatePresence>
-      {project && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 backdrop-blur-md p-4 md:p-8"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 bg-navy-950/60 backdrop-blur-sm"
+      onClick={onClose}
+    >
+      <motion.div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="project-modal-title"
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 24 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        onClick={e => e.stopPropagation()}
+        className="relative w-full sm:max-w-3xl max-h-[92vh] overflow-y-auto bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl"
+      >
+        <button
+          ref={closeRef}
+          type="button"
           onClick={onClose}
+          aria-label={t(p.close)}
+          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/95 border border-line shadow-sm flex items-center justify-center text-ink hover:bg-surface cursor-pointer"
         >
-          <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 40, scale: 0.97 }}
-            transition={{ duration: 0.35, ease: [0.25, 0.1, 0.25, 1] }}
-            className="w-full max-w-4xl glass-strong rounded-2xl my-8 shadow-2xl gradient-border"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between p-6 md:p-8 border-b border-border">
-              <div>
-                <div className="flex items-center gap-3 mb-2">
-                  <span className="font-mono text-[10px] text-text-primary bg-accent/15 px-2.5 py-1 rounded-full tracking-wider border border-accent/20">
-                    {project.badge}
-                  </span>
-                  <span className="font-mono text-[10px] text-text-muted">
-                    PROJECT {project.number}
-                  </span>
-                </div>
-                <h2 className="text-xl md:text-2xl font-bold text-text-primary">
-                  {project.title}
-                </h2>
-              </div>
-              <motion.button
-                onClick={onClose}
-                whileHover={{ scale: 1.1, rotate: 90 }}
-                whileTap={{ scale: 0.9 }}
-                transition={{ duration: 0.2 }}
-                className="p-2.5 text-text-muted hover:text-accent glass rounded-xl transition-colors"
-              >
-                <X size={18} />
-              </motion.button>
-            </div>
+          <X size={18} />
+        </button>
 
-            <div className="p-6 md:p-8 space-y-8">
-              <div>
-                <p className="text-text-secondary text-sm leading-relaxed mb-5">
-                  {project.description}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {project.technologies.map((tech) => (
-                    <span
-                      key={tech}
-                      className="px-2.5 py-1 font-mono text-[11px] text-text-muted glass rounded-md"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
+        <div className="p-6 md:p-9">
+          <p className="eyebrow mb-2 pr-12">{t(project.category)}</p>
+          <h3 id="project-modal-title" className="text-2xl md:text-3xl font-bold leading-tight pr-12">
+            {t(project.title)}
+          </h3>
+          <p className="mt-4 text-[15px] leading-relaxed">{t(project.overview)}</p>
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="p-6 glass rounded-xl"
-              >
-                <p className="font-mono text-[10px] text-text-muted tracking-[0.2em] mb-4">
-                  SYSTEM ARCHITECTURE
-                </p>
-                <div className="flex justify-center">
-                  <AnimatedSchema projectId={project.id} />
-                </div>
-              </motion.div>
+          {project.results && (
+            <section className="mt-7">
+              <h4 className="text-sm font-bold uppercase tracking-wider">{t(p.results)}</h4>
+              <ul className="mt-3 grid sm:grid-cols-2 gap-3">
+                {project.results.map(result => (
+                  <li key={result.value} className="rounded-xl bg-accent-soft p-4">
+                    <p className="font-display text-3xl font-extrabold text-accent">{result.value}</p>
+                    <p className="text-xs leading-snug text-body">{t(result.label)}</p>
+                  </li>
+                ))}
+              </ul>
+              {project.resultsSource && <p className="mt-2 text-xs text-muted">{t(project.resultsSource)}</p>}
+            </section>
+          )}
 
-              <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-
-              {sectionLabels.map(({ key, num, label }, si) => (
-                <motion.div
-                  key={key}
-                  initial={{ opacity: 0, x: -12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.4, delay: 0.3 + si * 0.04 }}
-                >
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="font-mono text-[10px] text-accent/50">{num}</span>
-                    <h3 className="font-mono text-xs text-accent-dim tracking-wider">
-                      {label}
-                    </h3>
-                    <div className="flex-1 h-px bg-border" />
-                  </div>
-                  <p className="text-text-secondary text-sm leading-relaxed pl-8">
-                    {project.sections[key]}
-                  </p>
-                </motion.div>
+          <section className="mt-7">
+            <h4 className="text-sm font-bold uppercase tracking-wider">{t(p.features)}</h4>
+            <ul className="mt-3 space-y-2.5">
+              {project.features.map(feature => (
+                <li key={feature.en} className="flex gap-3 text-sm leading-relaxed">
+                  <Check size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                  {t(feature)}
+                </li>
               ))}
+            </ul>
+          </section>
 
-              <div className="h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-
-              <div className="flex gap-4 pt-2">
-                <motion.a
-                  href={project.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-accent-dim to-accent text-text-primary font-mono text-xs tracking-wider rounded-xl hover:shadow-md hover:shadow-accent/20 transition-all animate-gradient"
-                >
-                  VIEW SOURCE CODE
-                  <ExternalLink size={14} />
-                </motion.a>
-              </div>
+          <section className="mt-7">
+            <h4 className="text-sm font-bold uppercase tracking-wider">{t(p.pipeline)}</h4>
+            <div className="mt-3 rounded-xl overflow-hidden min-h-[9rem] flex">
+              <PipelineDiagram project={project} />
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          </section>
+
+          {project.images && (
+            <section className="mt-7">
+              <h4 className="text-sm font-bold uppercase tracking-wider">{t(p.screenshots)}</h4>
+              <div className="mt-3 grid gap-3">
+                {project.images.map(image => (
+                  <img
+                    key={image.src}
+                    src={image.src}
+                    alt={t(image.alt)}
+                    loading="lazy"
+                    className="w-full rounded-xl border border-line"
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="mt-7">
+            <h4 className="text-sm font-bold uppercase tracking-wider">{t(p.technologies)}</h4>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {project.technologies.map(tech => (
+                <li
+                  key={tech}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3 py-1.5 text-[13px] font-medium text-ink"
+                >
+                  <TechIcon name={tech} className="text-navy-700" />
+                  {tech}
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <div className="mt-8 pt-6 border-t border-line flex flex-wrap gap-3">
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-white hover:bg-navy-800"
+            >
+              <GithubIcon size={16} />
+              {t(p.code)}
+              <span className="sr-only">{t(ui.external)}</span>
+            </a>
+            {project.extraLinks?.map(link => (
+              <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                <GithubIcon size={16} />
+                {t(link.label)}
+                <span className="sr-only">{t(ui.external)}</span>
+              </a>
+            ))}
+            {project.demo && (
+              <a href={project.demo} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                <ExternalLink size={16} aria-hidden="true" />
+                {t(p.demo)}
+                <span className="sr-only">{t(ui.external)}</span>
+              </a>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
   )
 }

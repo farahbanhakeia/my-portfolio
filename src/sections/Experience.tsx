@@ -1,122 +1,106 @@
-import { motion } from 'framer-motion'
-import SectionHeader from '../components/SectionHeader'
+import { useState } from 'react'
+import { ChevronDown } from 'lucide-react'
+import Reveal from '../components/Reveal'
+import SectionHeading from '../components/SectionHeading'
 import { experiences } from '../data/experience'
-import logoCmc from '../assets/images/logo-cmc.png'
-import logoMarsa from '../assets/images/logo-marsa-maroc.jpg'
+import type { Experience as ExperienceItem } from '../data/experience'
+import { useLang } from '../i18n/LanguageContext'
+import { ui } from '../i18n/strings'
 
-const logos: Record<string, string> = { cmc: logoCmc, marsa: logoMarsa }
+const VISIBLE_MISSIONS = 4
+
+function ExperienceCard({ exp }: { exp: ExperienceItem }) {
+  const { t } = useLang()
+  const [expanded, setExpanded] = useState(false)
+  const hasMore = exp.missions.length > VISIBLE_MISSIONS
+  const missions = expanded ? exp.missions : exp.missions.slice(0, VISIBLE_MISSIONS)
+  const listId = `missions-${exp.id}`
+
+  return (
+    <article className="card card-hover p-6 md:p-8">
+      <header className="flex flex-wrap items-start gap-4">
+        <span className="shrink-0 w-14 h-14 rounded-xl border border-line bg-white flex items-center justify-center overflow-hidden">
+          {exp.logo ? (
+            <img src={exp.logo} alt="" width={56} height={56} loading="lazy" className="w-full h-full object-contain p-1.5" />
+          ) : (
+            <span className="w-full h-full bg-navy-900 text-white font-display text-sm font-bold flex items-center justify-center">
+              {exp.monogram}
+            </span>
+          )}
+        </span>
+        <div className="flex-1 min-w-[12rem]">
+          <h3 className="text-lg md:text-xl font-bold leading-snug">{t(exp.role)}</h3>
+          <p className="mt-0.5 text-sm font-medium text-accent">{exp.company}</p>
+        </div>
+        <div className="flex items-center gap-2">
+          {exp.kind && (
+            <span className="rounded-full bg-surface border border-line px-2.5 py-1 text-[11px] font-medium text-muted">
+              {t(exp.kind)}
+            </span>
+          )}
+          <span className="rounded-full bg-accent-soft px-3 py-1 font-mono text-[11px] font-medium text-accent whitespace-nowrap">
+            {t(exp.period)}
+          </span>
+        </div>
+      </header>
+
+      <p className="mt-5 text-[15px] leading-relaxed text-ink">{t(exp.summary)}</p>
+
+      <ul id={listId} className="mt-4 space-y-2.5">
+        {missions.map(mission => (
+          <li key={mission.en} className="flex gap-3 text-sm leading-relaxed">
+            <span className="mt-2 w-1.5 h-1.5 shrink-0 rounded-full bg-accent-bright" aria-hidden="true" />
+            {t(mission)}
+          </li>
+        ))}
+      </ul>
+
+      {hasMore && (
+        <button
+          type="button"
+          onClick={() => setExpanded(v => !v)}
+          aria-expanded={expanded}
+          aria-controls={listId}
+          className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-navy-800 cursor-pointer"
+        >
+          {t(expanded ? ui.experience.less : ui.experience.more)}
+          {!expanded && ` (${exp.missions.length})`}
+          <ChevronDown size={15} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden="true" />
+        </button>
+      )}
+
+      <ul className="mt-6 pt-5 border-t border-line flex flex-wrap gap-2" aria-label={t(ui.experience.tech)}>
+        {exp.technologies.map(tech => (
+          <li key={tech} className="rounded-md bg-surface border border-line px-2.5 py-1 font-mono text-[11px] text-body">
+            {tech}
+          </li>
+        ))}
+      </ul>
+    </article>
+  )
+}
 
 export default function Experience() {
+  const { t } = useLang()
   return (
-    <section
-      id="experience"
-      className="py-20 md:py-28 px-4 sm:px-6 md:px-8 section-gradient relative overflow-hidden"
-    >
-      <div className="absolute inset-0 dot-bg opacity-10" />
-      <div className="max-w-6xl mx-auto relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-        >
-          <SectionHeader label="EXPERIENCE" title="Professional Experience" />
-        </motion.div>
+    <section id="experience" aria-labelledby="experience-title" className="py-20 md:py-28">
+      <div className="max-w-6xl mx-auto px-5 md:px-8">
+        <SectionHeading id="experience-title" eyebrow={t(ui.experience.eyebrow)} title={t(ui.experience.title)} />
 
-        <div className="relative space-y-6">
-          <div className="absolute left-[15px] md:left-[19px] top-4 bottom-4 w-px bg-gradient-to-b from-accent/40 via-accent/20 to-transparent hidden md:block" />
-
-          {experiences.map((exp, ei) => (
-            <motion.div
-              key={exp.period}
-              initial={{ opacity: 0, x: -20, y: 16 }}
-              whileInView={{ opacity: 1, x: 0, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.5, delay: ei * 0.15 }}
-              whileHover={{ x: 4, transition: { duration: 0.2 } }}
-              className="relative md:pl-12 glass rounded-xl p-6 md:p-8 hover:shadow-lg hover:shadow-accent/10 transition-all duration-300"
-            >
-              <motion.div
-                className="absolute left-[11px] top-8 w-[9px] h-[9px] rounded-full border-2 border-accent bg-white hidden md:block"
-                animate={exp.current ? { scale: [1, 1.4, 1], boxShadow: ['0 0 0 0 rgba(238,192,200,0)', '0 0 0 6px rgba(238,192,200,0.3)', '0 0 0 0 rgba(238,192,200,0)'] } : {}}
-                transition={exp.current ? { duration: 2, repeat: Infinity } : {}}
+        <ol className="relative space-y-8 md:pl-10">
+          <span className="hidden md:block absolute left-[7px] top-3 bottom-3 w-px bg-line" aria-hidden="true" />
+          {experiences.map((exp, i) => (
+            <li key={exp.id} className="relative">
+              <span
+                className="hidden md:block absolute -left-10 top-9 w-[15px] h-[15px] rounded-full border-[3px] border-white bg-accent ring-1 ring-line-strong"
+                aria-hidden="true"
               />
-
-              <div className="flex items-start gap-6">
-                <div className="flex-1 min-w-0">
-                  <div className="flex flex-wrap items-center gap-3 mb-4">
-                    <span className="font-mono text-xs text-accent tracking-wider">
-                      {exp.period}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-semibold text-text-primary mb-1">
-                    {exp.title}
-                  </h3>
-                  <p className="text-sm text-text-muted mb-4">
-                    {exp.company} — {exp.location}
-                  </p>
-
-                  <p className="text-text-secondary text-sm leading-relaxed mb-4">
-                    {exp.description}
-                  </p>
-
-                  <ul className="space-y-2 mb-6">
-                    {exp.bullets.map((bullet, bi) => (
-                      <motion.li
-                        key={bi}
-                        initial={{ opacity: 0, x: -10 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.3, delay: 0.3 + bi * 0.08 }}
-                        className="flex gap-3 text-text-secondary text-sm leading-relaxed"
-                      >
-                        <span className="text-accent mt-[7px] flex-shrink-0">
-                          <svg width="5" height="5" viewBox="0 0 5 5" fill="currentColor">
-                            <circle cx="2.5" cy="2.5" r="2.5" />
-                          </svg>
-                        </span>
-                        <span>{bullet}</span>
-                      </motion.li>
-                    ))}
-                  </ul>
-
-                  <div className="flex flex-wrap gap-2">
-                    {exp.technologies.map((tech, ti) => (
-                      <motion.span
-                        key={tech}
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.2, delay: 0.4 + ti * 0.03 }}
-                        whileHover={{ scale: 1.1, y: -1 }}
-                        className="px-2.5 py-1 font-mono text-[11px] text-text-muted bg-white/50 border border-border rounded-md hover:border-accent hover:text-accent transition-all duration-200 cursor-default"
-                      >
-                        {tech}
-                      </motion.span>
-                    ))}
-                  </div>
-                </div>
-
-                {exp.logo && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: 0.2 }}
-                    className="hidden md:flex flex-shrink-0 w-24 h-24 lg:w-28 lg:h-28 rounded-xl overflow-hidden bg-white shadow-md border border-border/50 items-center justify-center p-2"
-                  >
-                    <img
-                      src={logos[exp.logo]}
-                      alt={exp.company}
-                      className="w-full h-full object-contain"
-                    />
-                  </motion.div>
-                )}
-              </div>
-            </motion.div>
+              <Reveal delay={i * 0.05}>
+                <ExperienceCard exp={exp} />
+              </Reveal>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   )

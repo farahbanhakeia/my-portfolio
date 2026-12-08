@@ -1,175 +1,157 @@
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { ExternalLink, ArrowRight } from 'lucide-react'
-import SectionHeader from '../components/SectionHeader'
+import { useCallback, useState } from 'react'
+import { AnimatePresence } from 'framer-motion'
+import { ArrowUpRight, ExternalLink, Maximize2 } from 'lucide-react'
+import { GithubIcon } from '../components/Icons'
+import ProjectCover from '../components/ProjectCover'
 import ProjectModal from '../components/ProjectModal'
-import AnimatedSchema from '../components/AnimatedSchema'
-import { mainProjects, secondaryProjects } from '../data/projects'
+import Reveal from '../components/Reveal'
+import SectionHeading from '../components/SectionHeading'
+import { profile } from '../data/profile'
+import { featuredProjects, otherProjects } from '../data/projects'
 import type { Project } from '../data/projects'
+import { useLang } from '../i18n/LanguageContext'
+import { ui } from '../i18n/strings'
 
-export default function Projects() {
-  const [selectedProject, setSelectedProject] = useState<Project | null>(null)
+const MAX_CARD_TECH = 5
+
+const outlineButton =
+  'inline-flex items-center gap-2 rounded-lg border border-line-strong px-4 py-2.5 text-sm font-semibold text-ink hover:border-accent hover:text-accent'
+
+function ProjectCard({ project, wide, onOpen }: { project: Project; wide: boolean; onOpen: () => void }) {
+  const { t } = useLang()
+  const p = ui.projects
+  const extra = project.technologies.length - MAX_CARD_TECH
 
   return (
-    <section
-      id="projects"
-      className="py-20 md:py-28 px-4 sm:px-6 md:px-8 relative overflow-hidden"
-    >
-      <div className="absolute inset-0 mesh-gradient opacity-50" />
-      <div className="max-w-6xl mx-auto relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-        >
-          <SectionHeader
-            label="PROJECTS"
-            title="Selected Work"
-            description="End-to-end systems designed, built, and validated — from problem definition to working prototype."
-          />
-        </motion.div>
+    <article className={`group card card-hover h-full overflow-hidden flex flex-col ${wide ? 'md:flex-row' : ''}`}>
+      <div
+        className={`relative overflow-hidden bg-navy-900 border-line ${
+          wide
+            ? 'aspect-[16/10] md:aspect-auto md:w-[55%] md:min-h-[22rem] border-b md:border-b-0 md:border-r'
+            : 'aspect-[16/10] border-b'
+        }`}
+      >
+        <ProjectCover project={project} />
+      </div>
 
-        <div className="space-y-8">
-          {mainProjects.map((project, pi) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.5, delay: pi * 0.1 }}
-              whileHover={{ y: -3, transition: { duration: 0.2 } }}
-              className="group glass rounded-xl p-6 md:p-8 hover:shadow-xl hover:shadow-accent/10 transition-all duration-300 gradient-border"
-            >
-              <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-3 mb-3">
-                    <span className="inline-block font-mono text-[10px] text-text-primary bg-accent/15 px-2.5 py-1 rounded-full tracking-wider border border-accent/20">
-                      {project.badge}
-                    </span>
-                    <span className="font-mono text-[10px] text-text-muted tracking-wider">
-                      {project.number}
-                    </span>
-                  </div>
+      <div className={`flex flex-col flex-1 p-6 ${wide ? 'md:p-8' : ''}`}>
+        <p className="eyebrow !text-[0.68rem] mb-2">{t(project.category)}</p>
+        <h3 className={`font-bold leading-snug ${wide ? 'text-2xl' : 'text-xl'}`}>{t(project.title)}</h3>
+        <p className="mt-3 text-sm leading-relaxed">{t(project.description)}</p>
 
-                  <h3 className="text-lg md:text-xl font-semibold text-text-primary mb-3 group-hover:text-accent-dim transition-colors duration-300">
-                    {project.title}
-                  </h3>
+        {project.results && (
+          <p className="mt-4 text-sm text-ink">
+            <span className="font-display text-xl font-extrabold text-accent">{project.results[0].value}</span>{' '}
+            {t(project.results[0].label)}
+          </p>
+        )}
 
-                  <p className="text-text-secondary text-sm leading-relaxed mb-5">
-                    {project.description}
-                  </p>
+        <ul className="mt-5 flex flex-wrap gap-1.5" aria-label={t(p.technologies)}>
+          {project.technologies.slice(0, MAX_CARD_TECH).map(tech => (
+            <li key={tech} className="rounded-md bg-surface border border-line px-2 py-1 font-mono text-[11px] text-body">
+              {tech}
+            </li>
+          ))}
+          {extra > 0 && (
+            <li className="rounded-md px-2 py-1 font-mono text-[11px] text-muted" aria-hidden="true">
+              +{extra}
+            </li>
+          )}
+        </ul>
 
-                  <div className="flex flex-wrap gap-2 mb-5">
-                    {project.technologies.map((tech) => (
-                      <motion.span
-                        key={tech}
-                        whileHover={{ scale: 1.08, y: -1 }}
-                        className="px-2.5 py-1 font-mono text-[11px] text-text-muted bg-white/50 border border-border rounded-md hover:border-accent hover:text-accent transition-all duration-200 cursor-default"
-                      >
-                        {tech}
-                      </motion.span>
-                    ))}
-                  </div>
+        <div className="mt-auto pt-6 flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onOpen}
+            aria-haspopup="dialog"
+            className="inline-flex items-center gap-2 rounded-lg bg-navy-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-navy-800 cursor-pointer"
+          >
+            <Maximize2 size={14} aria-hidden="true" />
+            {t(p.details)}
+            <span className="sr-only">: {t(project.title)}</span>
+          </button>
+          <a href={project.github} target="_blank" rel="noopener noreferrer" className={outlineButton}>
+            <GithubIcon size={15} />
+            {t(p.code)}
+            <span className="sr-only">
+              : {t(project.title)} {t(ui.external)}
+            </span>
+          </a>
+          {project.demo && (
+            <a href={project.demo} target="_blank" rel="noopener noreferrer" className={outlineButton}>
+              <ExternalLink size={15} aria-hidden="true" />
+              {t(p.demo)}
+            </a>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
 
-                  <div className="flex items-center gap-3">
-                    <motion.button
-                      onClick={() => setSelectedProject(project)}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-accent-dim to-accent text-text-primary text-xs font-medium rounded-lg hover:shadow-md hover:shadow-accent/20 transition-all animate-gradient"
-                    >
-                      Case Study
-                      <ArrowRight size={14} />
-                    </motion.button>
-                    <motion.a
-                      href={project.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      className="inline-flex items-center gap-2 px-4 py-2.5 glass text-text-muted text-xs font-medium rounded-lg hover:text-accent transition-colors"
-                    >
-                      GitHub
-                      <ExternalLink size={14} />
-                    </motion.a>
-                  </div>
-                </div>
+export default function Projects() {
+  const { t } = useLang()
+  const p = ui.projects
+  const [selected, setSelected] = useState<Project | null>(null)
+  const close = useCallback(() => setSelected(null), [])
 
-                <div className="lg:w-[280px] flex-shrink-0">
-                  <p className="font-mono text-[10px] text-text-muted tracking-[0.15em] mb-3">
-                    ARCHITECTURE
-                  </p>
-                  <div className="p-4 glass rounded-lg">
-                    <AnimatedSchema projectId={project.id} compact />
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+  return (
+    <section id="projects" aria-labelledby="projects-title" className="py-20 md:py-28">
+      <div className="max-w-6xl mx-auto px-5 md:px-8">
+        <SectionHeading id="projects-title" eyebrow={t(p.eyebrow)} title={t(p.title)} lead={t(p.lead)} />
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {featuredProjects.map((project, i) => (
+            <Reveal key={project.id} delay={(i % 2) * 0.06} className={i === 0 ? 'md:col-span-2' : ''}>
+              <ProjectCard project={project} wide={i === 0} onOpen={() => setSelected(project)} />
+            </Reveal>
           ))}
         </div>
 
         <div className="mt-16">
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4 }}
-            className="font-mono text-xs text-text-muted tracking-wider mb-6"
-          >
-            ADDITIONAL PROJECTS
-          </motion.p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {secondaryProjects.map((project, si) => (
-              <motion.a
-                key={project.title}
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: si * 0.08 }}
-                whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="group p-5 glass rounded-xl hover:shadow-lg hover:shadow-accent/10 transition-all duration-300"
-              >
-                <div className="flex items-start justify-between mb-2">
-                  <div>
-                    <span className="font-mono text-[10px] text-accent tracking-wider">
-                      {project.category}
-                    </span>
-                    <h4 className="text-sm font-medium text-text-primary mt-1 group-hover:text-accent-dim transition-colors">
-                      {project.title}
-                    </h4>
-                  </div>
-                  <ExternalLink
-                    size={14}
-                    className="text-text-muted/30 group-hover:text-accent transition-colors flex-shrink-0 mt-1"
-                  />
-                </div>
-                <p className="text-text-muted text-xs leading-relaxed mb-3">
-                  {project.description}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="font-mono text-[10px] text-text-muted/60 tracking-wider"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </motion.a>
-            ))}
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-6">
+            <h3 className="text-xl font-bold">{t(p.other)}</h3>
+            <a
+              href={profile.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-navy-800"
+            >
+              {t(p.allRepos)}
+              <ArrowUpRight size={15} aria-hidden="true" />
+              <span className="sr-only">{t(ui.external)}</span>
+            </a>
           </div>
+          <ul className="grid md:grid-cols-3 gap-4">
+            {otherProjects.map((project, i) => (
+              <li key={project.github}>
+                <Reveal delay={i * 0.06} className="h-full">
+                  <a
+                    href={project.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group card card-hover h-full p-5 flex flex-col"
+                  >
+                    <span className="flex items-start justify-between gap-3">
+                      <span className="font-display font-semibold text-ink">{t(project.title)}</span>
+                      <ArrowUpRight
+                        size={16}
+                        className="shrink-0 text-muted transition group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span className="mt-2 text-sm leading-relaxed">{t(project.description)}</span>
+                    <span className="mt-auto pt-4 font-mono text-[11px] text-muted">{project.tags.join(' · ')}</span>
+                    <span className="sr-only">{t(ui.external)}</span>
+                  </a>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
         </div>
-
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
       </div>
+
+      <AnimatePresence>{selected && <ProjectModal project={selected} onClose={close} />}</AnimatePresence>
     </section>
   )
 }

@@ -1,148 +1,65 @@
-import { useEffect, useRef, useState } from 'react'
-import { motion, useInView } from 'framer-motion'
-import profileImg from '../assets/images/profile-1.jpg'
+import { BarChart3, BrainCircuit, GraduationCap, Layers, MapPin, Target, Workflow } from 'lucide-react'
+import Reveal from '../components/Reveal'
+import SectionHeading from '../components/SectionHeading'
+import { profile } from '../data/profile'
+import { useLang } from '../i18n/LanguageContext'
+import { ui } from '../i18n/strings'
 
-const HIGHLIGHTS = [
-  { value: 8, suffix: '+', label: 'Technical Projects' },
-  { value: 2, suffix: '', label: 'Industry Internships' },
-  { value: 0, suffix: '', label: 'Data Science', display: 'MSc' },
-  { value: 20, suffix: '+', label: 'Technologies' },
-]
-
-function AnimatedCounter({ value, suffix, display }: { value: number; suffix: string; display?: string }) {
-  const [count, setCount] = useState(0)
-  const ref = useRef<HTMLDivElement>(null)
-  const isInView = useInView(ref, { once: true, margin: '-50px' })
-
-  useEffect(() => {
-    if (!isInView || display) return
-    let start = 0
-    const duration = 1200
-    const step = duration / value
-    const timer = setInterval(() => {
-      start += 1
-      setCount(start)
-      if (start >= value) clearInterval(timer)
-    }, step)
-    return () => clearInterval(timer)
-  }, [isInView, value, display])
-
-  return (
-    <div ref={ref}>
-      <p className="text-2xl font-bold bg-gradient-to-r from-text-primary to-accent-dim bg-clip-text text-transparent">
-        {display || count}{suffix}
-      </p>
-    </div>
-  )
-}
-
-const TRAITS = ['Analytical', 'Problem-solver', 'Detail-oriented', 'Results-driven', 'Curious']
+const EXPERTISE_ICONS = [BarChart3, BrainCircuit, Layers, Workflow]
 
 export default function About() {
+  const { t } = useLang()
+  const a = ui.about
+  const facts = [
+    { icon: GraduationCap, label: t(a.facts.degree), value: t(a.facts.degreeValue) },
+    { icon: MapPin, label: t(a.facts.location), value: t(profile.location) },
+    { icon: Target, label: t(a.facts.goal), value: t(a.facts.goalValue) },
+  ]
+
   return (
-    <section id="about" className="py-20 md:py-28 px-4 sm:px-6 md:px-8 max-w-6xl mx-auto relative">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-accent/5 rounded-full blur-[120px] pointer-events-none" />
+    <section id="about" aria-labelledby="about-title" className="py-20 md:py-28 bg-surface border-y border-line">
+      <div className="max-w-6xl mx-auto px-5 md:px-8">
+        <SectionHeading id="about-title" eyebrow={t(a.eyebrow)} title={t(a.title)} />
 
-      <motion.p
-        initial={{ opacity: 0, x: -20 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, margin: '-80px' }}
-        transition={{ duration: 0.5 }}
-        className="font-mono text-xs text-accent-dim tracking-[0.2em] mb-10 relative z-10"
-      >
-        ABOUT
-      </motion.p>
+        <div className="grid lg:grid-cols-12 gap-10 lg:gap-14">
+          <Reveal className="lg:col-span-7 space-y-5 text-base md:text-[17px] leading-relaxed">
+            <p className="text-ink font-medium">{t(a.p1)}</p>
+            <p>{t(a.p2)}</p>
+            <p>{t(a.p3)}</p>
+          </Reveal>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 relative z-10">
-        <div className="lg:col-span-4 flex flex-col items-center lg:items-start">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-            whileHover={{ scale: 1.03 }}
-            className="relative w-44 h-44 md:w-52 md:h-52 rounded-2xl overflow-hidden mb-8 glow-md gradient-border"
-          >
-            <img
-              src={profileImg}
-              alt="Farah Banhakeia"
-              className="w-full h-full object-cover object-top"
-              loading="lazy"
-            />
-          </motion.div>
-
-          <div className="grid grid-cols-2 gap-x-6 gap-y-5 w-full max-w-[260px]">
-            {HIGHLIGHTS.map((h, i) => (
-              <motion.div
-                key={h.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.4, delay: 0.2 + i * 0.1 }}
-                className="text-center lg:text-left glass rounded-lg p-3"
-              >
-                <AnimatedCounter value={h.value} suffix={h.suffix} display={h.display} />
-                <p className="text-xs text-text-muted mt-0.5">{h.label}</p>
-              </motion.div>
-            ))}
-          </div>
+          <Reveal delay={0.1} className="lg:col-span-5">
+            <dl className="card divide-y divide-line">
+              {facts.map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex gap-4 p-5">
+                  <span className="shrink-0 w-10 h-10 rounded-lg bg-accent-soft text-accent flex items-center justify-center">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <dt className="text-xs font-medium uppercase tracking-wider text-muted">{label}</dt>
+                    <dd className="mt-1 text-sm font-medium text-ink leading-snug">{value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
         </div>
 
-        <div className="lg:col-span-8">
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-text-primary text-lg md:text-xl leading-relaxed mb-4"
-          >
-            Data & AI Engineer with a dual foundation in Mathematics and
-            Computer Science, specializing in Data Science and Intelligent Systems.
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-text-secondary leading-relaxed mb-4"
-          >
-            I transform complex business problems into measurable, optimizable
-            systems. From raw data ingestion to model deployment, I design
-            end-to-end pipelines that deliver actionable intelligence while
-            maintaining production-grade reliability.
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="text-text-secondary leading-relaxed mb-6"
-          >
-            During my internships, I built Power BI dashboards for operational
-            analysis at Marsa Maroc and designed a constraint-based scheduling
-            engine at CMC. My project portfolio spans computer vision benchmarking,
-            multi-agent AI systems, biometric security, and combinatorial
-            optimization.
-          </motion.p>
-
-          <div className="flex flex-wrap gap-2">
-            {TRAITS.map((trait, i) => (
-              <motion.span
-                key={trait}
-                initial={{ opacity: 0, scale: 0.8 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: 0.4 + i * 0.06 }}
-                whileHover={{ scale: 1.08, y: -2 }}
-                className="px-3 py-1.5 text-xs text-text-muted glass rounded-full hover:border-accent-dim hover:text-accent-dim transition-all cursor-default"
-              >
-                {trait}
-              </motion.span>
-            ))}
-          </div>
-        </div>
+        <h3 className="sr-only">{t(a.expertiseTitle)}</h3>
+        <ul className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {a.expertise.map((item, i) => {
+            const Icon = EXPERTISE_ICONS[i]
+            return (
+              <li key={item.title.en}>
+                <Reveal delay={i * 0.06} className="card card-hover h-full p-6">
+                  <Icon size={22} className="text-accent" aria-hidden="true" />
+                  <p className="mt-4 font-display font-semibold text-ink">{t(item.title)}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed">{t(item.text)}</p>
+                </Reveal>
+              </li>
+            )
+          })}
+        </ul>
       </div>
     </section>
   )

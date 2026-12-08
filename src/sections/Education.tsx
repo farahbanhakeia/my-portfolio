@@ -1,112 +1,59 @@
-import { motion } from 'framer-motion'
-import { certifications, languages } from '../data/experience'
-
-const EDUCATION = [
-  { period: '2024 — 2026', title: 'Master — Data Science & Intelligent Systems', school: 'Faculte Pluridisciplinaire de Nador' },
-  { period: '2020 — 2024', title: 'Bachelor — Mathematics & Computer Science', school: 'Faculte Pluridisciplinaire de Nador' },
-  { period: '2019 — 2020', title: 'Baccalaureat — Sciences Mathematiques B', school: 'Lycee Abdelkrim El Khattabi, Nador' },
-]
+import { GraduationCap } from 'lucide-react'
+import Reveal from '../components/Reveal'
+import SectionHeading from '../components/SectionHeading'
+import { education, spokenLanguages } from '../data/education'
+import { useLang } from '../i18n/LanguageContext'
+import { ui } from '../i18n/strings'
 
 export default function Education() {
+  const { t } = useLang()
   return (
-    <section className="py-20 md:py-28 px-4 sm:px-6 md:px-8 section-gradient-alt relative overflow-hidden">
-      <div className="absolute inset-0 dot-bg opacity-20" />
-
-      <div className="max-w-6xl mx-auto relative z-10">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-          className="text-center mb-12"
-        >
-          <p className="font-mono text-xs text-accent tracking-[0.2em] mb-3">
-            EDUCATION
-          </p>
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
-            Academic Background
-          </h2>
-        </motion.div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto mb-16">
-          {EDUCATION.map((edu, i) => (
-            <motion.div
-              key={edu.period}
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              whileHover={{ y: -6, scale: 1.02, transition: { duration: 0.25 } }}
-              className="p-6 glass rounded-xl hover:shadow-lg hover:shadow-accent/10 transition-all duration-300"
-            >
-              <span className="font-mono text-xs text-accent tracking-wider">
-                {edu.period}
-              </span>
-              <h3 className="text-sm font-medium text-text-primary mt-2 mb-1">
-                {edu.title}
-              </h3>
-              <p className="text-text-muted text-xs">{edu.school}</p>
-            </motion.div>
-          ))}
+    <section id="education" aria-labelledby="education-title" className="py-20 md:py-28 bg-surface border-y border-line">
+      <div className="max-w-6xl mx-auto px-5 md:px-8 grid lg:grid-cols-12 gap-14">
+        <div className="lg:col-span-7">
+          <SectionHeading id="education-title" eyebrow={t(ui.education.eyebrow)} title={t(ui.education.title)} />
+          <ol className="space-y-4">
+            {education.map((degree, i) => (
+              <li key={degree.title.en}>
+                <Reveal delay={i * 0.06}>
+                  <article className="card card-hover p-6 flex gap-4">
+                    <span className="shrink-0 w-10 h-10 rounded-lg bg-accent-soft text-accent flex items-center justify-center">
+                      <GraduationCap size={18} aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="font-mono text-[11px] font-medium tracking-wider text-accent">{degree.period}</p>
+                      <h3 className="mt-1 text-base md:text-lg font-bold leading-snug">{t(degree.title)}</h3>
+                      <p className="mt-1 text-sm">{t(degree.school)}</p>
+                    </div>
+                  </article>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-4xl mx-auto">
-          <div>
-            <p className="font-mono text-[10px] text-text-muted tracking-[0.2em] mb-4">
-              CERTIFICATIONS
-            </p>
-            <div className="space-y-3">
-              {certifications.map((cert, ci) => (
-                <motion.div
-                  key={cert.title}
-                  initial={{ opacity: 0, x: -16 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: ci * 0.08 }}
-                  whileHover={{ x: 4, transition: { duration: 0.2 } }}
-                  className="flex items-center justify-between p-3.5 glass rounded-lg hover:shadow-md hover:shadow-accent/5 transition-all duration-300"
-                >
-                  <div>
-                    <p className="text-text-primary text-sm">{cert.title}</p>
-                    <p className="text-text-muted text-xs">{cert.provider}</p>
+        <div id="languages" className="lg:col-span-5">
+          <SectionHeading id="languages-title" eyebrow={t(ui.languages.eyebrow)} title={t(ui.languages.title)} />
+          <ul className="space-y-4" aria-labelledby="languages-title">
+            {spokenLanguages.map((language, i) => (
+              <li key={language.code}>
+                <Reveal delay={i * 0.06}>
+                  <div className="card card-hover p-5 flex items-center gap-4">
+                    <span
+                      className="shrink-0 w-11 h-11 rounded-lg bg-navy-900 text-white font-mono text-xs font-semibold flex items-center justify-center"
+                      aria-hidden="true"
+                    >
+                      {language.code}
+                    </span>
+                    <div>
+                      <p className="font-display font-semibold text-ink">{t(language.name)}</p>
+                      <p className="text-sm">{t(language.level)}</p>
+                    </div>
                   </div>
-                  <span
-                    className={`font-mono text-[10px] tracking-wider px-2.5 py-1 rounded-full ${
-                      cert.status === 'completed'
-                        ? 'text-accent-dim bg-accent/10 border border-accent/20'
-                        : 'text-amber-600 bg-amber-50 border border-amber-200'
-                    }`}
-                  >
-                    {cert.status === 'completed' ? 'COMPLETED' : 'IN PROGRESS'}
-                  </span>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <p className="font-mono text-[10px] text-text-muted tracking-[0.2em] mb-4">
-              LANGUAGES
-            </p>
-            <div className="space-y-3">
-              {languages.map((lang, li) => (
-                <motion.div
-                  key={lang.name}
-                  initial={{ opacity: 0, x: 16 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: li * 0.08 }}
-                  whileHover={{ x: -4, transition: { duration: 0.2 } }}
-                  className="flex items-center justify-between p-3.5 glass rounded-lg hover:shadow-md hover:shadow-accent/5 transition-all duration-300"
-                >
-                  <p className="text-text-primary text-sm">{lang.name}</p>
-                  <span className="font-mono text-[10px] text-text-muted tracking-wider">
-                    {lang.level.toUpperCase()}
-                  </span>
-                </motion.div>
-              ))}
-            </div>
-          </div>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

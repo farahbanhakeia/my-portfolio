@@ -1,74 +1,94 @@
-export interface SkillSubgroup {
-  label: string
-  tools: string[]
-}
+import type { L } from '../i18n/LanguageContext'
+
+export type SkillCategoryId =
+  | 'programming'
+  | 'datascience'
+  | 'ai'
+  | 'fullstack'
+  | 'databases'
+  | 'dataeng'
+  | 'devops'
 
 export interface SkillCategory {
-  domain: string
-  description: string
-  tools?: string[]
-  subgroups?: SkillSubgroup[]
-  featured?: boolean
+  id: SkillCategoryId
+  title: L
+  skills: string[]
 }
 
-export const skills: SkillCategory[] = [
+/**
+ * Skills are listed as confirmed by Farah. No proficiency levels are shown on
+ * purpose: none have been measured or certified.
+ */
+export const skillCategories: SkillCategory[] = [
   {
-    domain: 'DATA ANALYTICS',
-    description: 'Exploration, visualization, statistical analysis, and business intelligence',
-    subgroups: [
-      {
-        label: 'Languages & Libraries',
-        tools: ['Python', 'Pandas', 'NumPy', 'SQL'],
-      },
-      {
-        label: 'Visualization & BI',
-        tools: ['Power BI', 'DAX', 'Excel', 'Matplotlib', 'Seaborn'],
-      },
+    id: 'programming',
+    title: { en: 'Programming & Data', fr: 'Programmation & Data' },
+    skills: ['Python', 'SQL', 'Java', 'JavaScript', 'TypeScript', 'Pandas', 'NumPy'],
+  },
+  {
+    id: 'datascience',
+    title: { en: 'Data Science & Machine Learning', fr: 'Data Science & Machine Learning' },
+    skills: [
+      'Exploratory Data Analysis',
+      'Statistical Analysis',
+      'Data Cleaning & Preparation',
+      'Predictive Modeling',
+      'Scikit-learn',
+      'Model Evaluation',
+      'Classification & Prediction',
     ],
   },
   {
-    domain: 'MACHINE LEARNING',
-    description: 'Predictive modeling, feature engineering, statistical learning, and model evaluation',
-    subgroups: [
-      {
-        label: 'Frameworks',
-        tools: ['Scikit-learn', 'PyTorch', 'TensorFlow', 'Hugging Face'],
-      },
-      {
-        label: 'Techniques',
-        tools: ['Feature Engineering', 'Classification', 'Regression', 'Clustering', 'Hyperparameter Tuning', 'Cross-Validation'],
-      },
-      {
-        label: 'Domains',
-        tools: ['Computer Vision', 'NLP', 'Model Evaluation'],
-      },
+    id: 'ai',
+    title: { en: 'Artificial Intelligence', fr: 'Intelligence Artificielle' },
+    skills: [
+      'Machine Learning',
+      'Deep Learning',
+      'PyTorch',
+      'TensorFlow',
+      'Hugging Face',
+      'Transformers',
+      'Large Language Models (LLMs)',
+      'LangChain',
+      'Computer Vision',
+      'YOLO',
+      'OpenCV',
     ],
   },
   {
-    domain: 'DATA ENGINEERING',
-    description: 'Data pipelines, ETL/ELT, databases, APIs, Big Data, distributed processing, and data infrastructure',
-    featured: true,
-    subgroups: [
-      {
-        label: 'Programming & APIs',
-        tools: ['Python', 'SQL', 'REST APIs', 'FastAPI', 'Node.js', 'Express', 'Spring Boot'],
-      },
-      {
-        label: 'Databases',
-        tools: ['PostgreSQL', 'MySQL', 'MongoDB', 'SQL databases', 'NoSQL databases'],
-      },
-      {
-        label: 'ETL / ELT & Pipelines',
-        tools: ['ETL', 'ELT', 'Data Pipelines', 'Data Integration', 'Data Transformation', 'Data Cleaning', 'Batch Processing', 'Workflow Automation'],
-      },
-      {
-        label: 'Big Data & Distributed',
-        tools: ['Apache Spark', 'PySpark', 'Hadoop', 'HDFS', 'MapReduce', 'Big Data Processing', 'Distributed Computing'],
-      },
-      {
-        label: 'Infrastructure & Tools',
-        tools: ['Docker', 'Git', 'Linux', 'Data Warehousing', 'Data Lakes', 'Pipeline Architecture'],
-      },
+    id: 'fullstack',
+    title: { en: 'Full Stack Development', fr: 'Développement Full Stack' },
+    skills: [
+      'React.js',
+      'Angular',
+      'Node.js',
+      'Express.js',
+      'Spring Boot',
+      'FastAPI',
+      'REST API',
+      'JWT Authentication',
     ],
+  },
+  {
+    id: 'databases',
+    title: { en: 'Databases', fr: 'Bases de données' },
+    skills: ['MySQL', 'PostgreSQL', 'MongoDB'],
+  },
+  {
+    id: 'dataeng',
+    title: { en: 'Data Engineering & BI', fr: 'Data Engineering & BI' },
+    skills: [
+      'ETL / ELT',
+      'Data Pipelines',
+      'Data Processing',
+      'Data Quality',
+      'Power BI',
+      'KPI & Reporting',
+    ],
+  },
+  {
+    id: 'devops',
+    title: { en: 'DevOps & Tools', fr: 'DevOps & Outils' },
+    skills: ['Git', 'GitHub', 'Docker', 'Linux', 'API Testing', 'CI/CD fundamentals'],
   },
 ]

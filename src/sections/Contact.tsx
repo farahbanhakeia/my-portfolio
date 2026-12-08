@@ -1,91 +1,153 @@
-import { motion } from 'framer-motion'
-import { Mail, ExternalLink } from 'lucide-react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Check, Copy, Mail, MapPin, Send } from 'lucide-react'
+import { GithubIcon, LinkedinIcon } from '../components/Icons'
+import Reveal from '../components/Reveal'
+import SectionHeading from '../components/SectionHeading'
+import { profile } from '../data/profile'
+import { useLang } from '../i18n/LanguageContext'
+import { ui } from '../i18n/strings'
+
+type Status = 'idle' | 'error' | 'opened'
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const inputClass =
+  'w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm text-white placeholder:text-slate-400 transition focus:border-accent-bright focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-accent-bright/40'
+
+const labelClass = 'block text-xs font-medium uppercase tracking-wider text-slate-300 mb-2'
 
 export default function Contact() {
+  const { t } = useLang()
+  const c = ui.contact
+  const [status, setStatus] = useState<Status>('idle')
+  const [copied, setCopied] = useState(false)
+
+  // No backend: the form composes an email in the visitor's own mail client.
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    const name = String(data.get('name') ?? '').trim()
+    const email = String(data.get('email') ?? '').trim()
+    const message = String(data.get('message') ?? '').trim()
+
+    if (!name || !message || !EMAIL_PATTERN.test(email)) {
+      setStatus('error')
+      return
+    }
+
+    const subject = `${t(c.subject)} - ${name}`
+    const body = `${message}\n\n${name}\n${email}`
+    window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    setStatus('opened')
+  }
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      /* clipboard unavailable: the address stays visible and selectable */
+    }
+  }
+
+  const links = [
+    { icon: Mail, label: profile.email, href: `mailto:${profile.email}`, external: false },
+    { icon: LinkedinIcon, label: 'linkedin.com/in/farah-banhakeia', href: profile.linkedin, external: true },
+    { icon: GithubIcon, label: 'github.com/farahbanhakeia', href: profile.github, external: true },
+  ]
+
   return (
-    <section
-      id="contact"
-      className="py-20 md:py-28 px-4 sm:px-6 md:px-8 relative overflow-hidden"
-    >
-      <div className="absolute inset-0 mesh-gradient" />
-      <div className="absolute inset-0 grid-bg opacity-20" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-accent/8 rounded-full blur-[140px] pointer-events-none" />
+    <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden bg-navy-900 py-20 md:py-28">
+      <div className="absolute inset-0 dark-grid" aria-hidden="true" />
+      <div
+        className="absolute -bottom-40 -left-24 w-[520px] h-[520px] rounded-full bg-accent-bright/20 blur-[130px]"
+        aria-hidden="true"
+      />
 
-      <div className="relative z-10 text-center max-w-6xl mx-auto">
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="font-mono text-xs text-accent tracking-[0.2em] mb-4"
-        >
-          CONTACT
-        </motion.p>
+      <div className="relative max-w-6xl mx-auto px-5 md:px-8 grid lg:grid-cols-2 gap-12 lg:gap-16">
+        <div>
+          <SectionHeading id="contact-title" eyebrow={t(c.eyebrow)} title={t(c.title)} lead={t(c.lead)} dark />
 
-        <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.05 }}
-          className="text-2xl md:text-3xl font-bold tracking-tight mb-4"
-        >
-          Let's build something intelligent.
-        </motion.h2>
+          <Reveal delay={0.1}>
+            <ul className="space-y-3">
+              {links.map(({ icon: Icon, label, href, external }) => (
+                <li key={href} className="flex items-stretch gap-2">
+                  <a
+                    href={href}
+                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="flex flex-1 items-center gap-4 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-sm text-slate-100 transition hover:border-accent-bright/60 hover:bg-white/[0.08] min-w-0"
+                  >
+                    <span className="shrink-0 w-9 h-9 rounded-lg bg-white/10 flex items-center justify-center text-accent-bright">
+                      <Icon size={16} aria-hidden="true" />
+                    </span>
+                    <span className="truncate">{label}</span>
+                    {external && <span className="sr-only">{t(ui.external)}</span>}
+                  </a>
+                  {!external && (
+                    <button
+                      type="button"
+                      onClick={copyEmail}
+                      aria-label={t(copied ? c.copied : c.copy)}
+                      title={t(copied ? c.copied : c.copy)}
+                      className="shrink-0 w-12 rounded-xl border border-white/10 bg-white/[0.04] flex items-center justify-center text-slate-200 hover:border-accent-bright/60 hover:text-white cursor-pointer"
+                    >
+                      {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 flex items-center gap-2 text-sm text-slate-300">
+              <MapPin size={15} className="text-accent-bright" aria-hidden="true" />
+              {t(profile.location)}
+            </p>
+          </Reveal>
+        </div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-text-secondary text-sm max-w-md mx-auto mb-10"
-        >
-          Actively seeking internship and collaboration opportunities in
-          Data Science, Machine Learning, and AI Engineering.
-        </motion.p>
-
-        <motion.a
-          href="mailto:farahbanhakeia01@gmail.com"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-          whileHover={{ scale: 1.05, y: -3 }}
-          whileTap={{ scale: 0.97 }}
-          className="inline-flex items-center gap-3 px-8 py-3.5 bg-gradient-to-r from-accent-dim to-accent text-text-primary font-mono text-sm tracking-wider rounded-xl hover:shadow-xl hover:shadow-accent/30 transition-all mb-10 animate-gradient glow-accent"
-        >
-          <Mail size={16} />
-          farahbanhakeia01@gmail.com
-        </motion.a>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.25 }}
-          className="flex items-center justify-center gap-8"
-        >
-          <motion.a
-            href="https://github.com/farahbanhakeia"
-            target="_blank"
-            rel="noopener noreferrer"
-            whileHover={{ y: -2 }}
-            className="inline-flex items-center gap-2 font-mono text-xs text-text-muted hover:text-accent transition-colors tracking-wider"
+        <Reveal delay={0.15}>
+          <form
+            onSubmit={onSubmit}
+            noValidate
+            className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 md:p-8 backdrop-blur-sm"
           >
-            GITHUB
-            <ExternalLink size={12} />
-          </motion.a>
-          <span className="text-border">|</span>
-          <motion.a
-            href="https://www.linkedin.com/in/farah-banhakeia-09591a41a/"
-            target="_blank"
-            rel="noopener noreferrer"
-            whileHover={{ y: -2 }}
-            className="inline-flex items-center gap-2 font-mono text-xs text-text-muted hover:text-accent transition-colors tracking-wider"
-          >
-            LINKEDIN
-            <ExternalLink size={12} />
-          </motion.a>
-        </motion.div>
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="contact-name" className={labelClass}>
+                  {t(c.name)}
+                </label>
+                <input id="contact-name" name="name" type="text" autoComplete="name" required className={inputClass} />
+              </div>
+              <div>
+                <label htmlFor="contact-email" className={labelClass}>
+                  {t(c.email)}
+                </label>
+                <input id="contact-email" name="email" type="email" autoComplete="email" required className={inputClass} />
+              </div>
+            </div>
+            <div className="mt-4">
+              <label htmlFor="contact-message" className={labelClass}>
+                {t(c.message)}
+              </label>
+              <textarea id="contact-message" name="message" rows={5} required className={`${inputClass} resize-y`} />
+            </div>
+
+            <button
+              type="submit"
+              className="mt-6 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-accent-bright px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-400 hover:-translate-y-0.5 cursor-pointer"
+            >
+              <Send size={15} aria-hidden="true" />
+              {t(c.send)}
+            </button>
+
+            <p className="mt-4 text-xs leading-relaxed text-slate-400">{t(c.note)}</p>
+            <p role="status" aria-live="polite" className="mt-2 text-sm min-h-5">
+              {status === 'error' && <span className="text-amber-300">{t(c.required)}</span>}
+              {status === 'opened' && <span className="text-emerald-300">{t(c.opened)}</span>}
+            </p>
+          </form>
+        </Reveal>
       </div>
     </section>
   )

@@ -1,32 +1,41 @@
-# React + TypeScript + Vite
+# Farah Banhakeia · Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Personal portfolio of Farah Banhakeia, Data Scientist, AI Engineer and Full Stack Developer.
 
-Currently, two official plugins are available:
+Live: https://my-portfolio-liart-mu-58.vercel.app/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Stack
 
-## React Compiler
+React 19, TypeScript, Vite, Tailwind CSS 4, Framer Motion, lucide-react, simple-icons.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Structure
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+src/
+  data/          Content: profile, experience, skills, projects, education (EN + FR)
+  i18n/          Language context, provider and interface strings
+  components/    Navbar, project cover and dialog, icons, reveal animation
+  sections/      Hero, About, Experience, Skills, Projects, Education, Contact, Footer
+public/
+  cv/            Downloadable CV (EN and FR)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+All text lives in `src/data` and `src/i18n/strings.ts` as `{ en, fr }` pairs, so content
+can be edited without touching the components.
+
+## Editing content
+
+- **Experience, skills, projects, education**: edit the matching file in `src/data`.
+- **CV**: replace `public/cv/Farah_Banhakeia_CV_EN.pdf` and `Farah_Banhakeia_CV_FR.pdf`.
+- **Project demo link**: set `demo` on a project in `src/data/projects.ts`. The button
+  only appears when the field is set.
+
+## Scripts
+
+```bash
+npm install
+npm run dev      # local development
+npm run build    # type-check and production build
+npm run lint     # oxlint
+npm run preview  # preview the production build
+```
