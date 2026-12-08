@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Menu, X } from 'lucide-react'
+import { Menu, Palette, X } from 'lucide-react'
 import { useLang } from '../i18n/LanguageContext'
 import type { Lang } from '../i18n/LanguageContext'
 import { ui } from '../i18n/strings'
+import { useTheme } from '../theme/useTheme'
 
 const NAV_ITEMS = [
   { id: 'about', label: ui.nav.about },
@@ -38,6 +39,23 @@ function LanguageSwitch() {
         </button>
       ))}
     </div>
+  )
+}
+
+function ThemeToggle() {
+  const { t } = useLang()
+  const { theme, toggle } = useTheme()
+  const label = t(theme === 'rose' ? ui.nav.themeToBlue : ui.nav.themeToRose)
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={label}
+      title={label}
+      className="w-9 h-9 rounded-full border border-line bg-white flex items-center justify-center text-accent transition-colors hover:border-accent cursor-pointer"
+    >
+      <Palette size={16} aria-hidden="true" />
+    </button>
   )
 }
 
@@ -122,6 +140,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <ThemeToggle />
           <LanguageSwitch />
           <button
             type="button"

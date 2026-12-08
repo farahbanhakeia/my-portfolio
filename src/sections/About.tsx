@@ -1,6 +1,7 @@
 import { BarChart3, BrainCircuit, GraduationCap, Layers, MapPin, Target, Workflow } from 'lucide-react'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
+import WorkflowDiagram from '../components/WorkflowDiagram'
 import { profile } from '../data/profile'
 import { useLang } from '../i18n/LanguageContext'
 import { ui } from '../i18n/strings'
@@ -60,6 +61,10 @@ export default function About() {
             )
           })}
         </ul>
+
+        <Reveal>
+          <WorkflowDiagram />
+        </Reveal>
       </div>
     </section>
   )

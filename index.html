@@ -8,7 +8,15 @@
     <meta name="author" content="Farah Banhakeia" />
     <meta name="keywords" content="Farah Banhakeia, Data Scientist, AI Engineer, Machine Learning Engineer, Data Analyst, Full Stack Developer, Casablanca, Morocco, Python, Computer Vision" />
     <meta name="robots" content="index, follow" />
-    <meta name="theme-color" content="#0a1a33" />
+    <meta name="theme-color" content="#2b1522" />
+    <script>
+      // Apply the saved colour theme before first paint (rose by default).
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('portfolio-theme') === 'blue' ? 'blue' : 'rose'
+      } catch (e) {
+        document.documentElement.dataset.theme = 'rose'
+      }
+    </script>
     <link rel="canonical" href="https://my-portfolio-liart-mu-58.vercel.app/" />
 
     <meta property="og:type" content="profile" />

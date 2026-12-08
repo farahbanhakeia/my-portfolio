@@ -1,15 +1,28 @@
-import { ArrowRight } from 'lucide-react'
 import type { Project } from '../data/projects'
 import { useLang } from '../i18n/LanguageContext'
 import { ui } from '../i18n/strings'
 
-/** Pipeline drawn from the project's real processing steps (used when no screenshot exists). */
+/** Line with an arrowhead joining two diagram nodes. */
+function Connector() {
+  return (
+    <svg width="26" height="10" viewBox="0 0 26 10" fill="none" className="shrink-0 text-accent-bright" aria-hidden="true">
+      <path d="M0 5h22" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" />
+      <path d="M19 1.5 23.5 5 19 8.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/**
+ * Flow diagram drawn from the project's real processing steps: numbered nodes,
+ * with the first marked as the input and the last as the output.
+ */
 export function PipelineDiagram({ project, compact }: { project: Project; compact?: boolean }) {
   const { t } = useLang()
+  const steps = project.pipeline
   return (
     <div
       role="img"
-      aria-label={`${t(ui.projects.diagramAlt)}: ${project.pipeline.map(step => t(step)).join(', ')}`}
+      aria-label={`${t(ui.projects.diagramAlt)}: ${steps.map(step => t(step)).join(', ')}`}
       className={`relative w-full h-full bg-navy-900 overflow-hidden flex items-center justify-center ${
         compact ? 'p-5' : 'p-6 md:p-8'
       }`}
@@ -19,21 +32,32 @@ export function PipelineDiagram({ project, compact }: { project: Project; compac
         className="absolute -top-20 -right-16 w-64 h-64 rounded-full bg-accent-bright/25 blur-[70px]"
         aria-hidden="true"
       />
-      <ol className="relative flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2.5" aria-hidden="true">
-        {project.pipeline.map((step, i) => {
-          const last = i === project.pipeline.length - 1
+      <ol className="relative flex flex-wrap items-center justify-center gap-x-1 gap-y-4" aria-hidden="true">
+        {steps.map((step, i) => {
+          const first = i === 0
+          const last = i === steps.length - 1
           return (
-            <li key={step.en} className="flex items-center gap-1.5">
-              <span
-                className={`rounded-lg border px-3 py-2 font-mono text-[11px] tracking-wide whitespace-nowrap ${
-                  last
-                    ? 'border-accent-bright bg-accent-bright text-white'
-                    : 'border-white/15 bg-white/[0.06] text-slate-100'
+            <li key={step.en} className="flex items-center gap-1">
+              <div
+                className={`relative min-w-[5.5rem] rounded-xl border px-3 pt-2 pb-2.5 text-left shadow-lg shadow-black/20 ${
+                  last ? 'border-accent-bright bg-accent-bright' : 'border-white/15 bg-white/[0.07] backdrop-blur-sm'
                 }`}
               >
-                {t(step)}
-              </span>
-              {!last && <ArrowRight size={13} className="text-accent-bright/80 shrink-0" />}
+                <p
+                  className={`flex items-center justify-between gap-3 font-mono text-[9px] tracking-[0.14em] uppercase ${
+                    last ? 'text-white/80' : 'text-accent-bright'
+                  }`}
+                >
+                  <span className="brightness-150">{String(i + 1).padStart(2, '0')}</span>
+                  {(first || last) && (
+                    <span className={last ? 'text-white/80' : 'text-slate-400'}>
+                      {t(first ? ui.projects.input : ui.projects.output)}
+                    </span>
+                  )}
+                </p>
+                <p className="mt-1 text-[12px] font-semibold leading-tight text-white whitespace-nowrap">{t(step)}</p>
+              </div>
+              {!last && <Connector />}
             </li>
           )
         })}

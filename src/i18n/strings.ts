@@ -15,6 +15,8 @@ export const ui = {
     menuClose: s('Close menu', 'Fermer le menu'),
     main: s('Main navigation', 'Navigation principale'),
     language: s('Language', 'Langue'),
+    themeToBlue: s('Switch to the blue theme', 'Passer au thème bleu'),
+    themeToRose: s('Switch to the rose theme', 'Passer au thème rose'),
   },
   hero: {
     available: s('Open to opportunities', 'Ouverte aux opportunités'),
@@ -60,6 +62,18 @@ export const ui = {
         text: s('Constraint solving and automated data workflows.', 'Résolution de contraintes et traitements de données automatisés.'),
       },
     ],
+    workflowTitle: s('From data to product', 'De la donnée au produit'),
+    workflowLead: s(
+      'The chain I work across, end to end.',
+      "La chaîne sur laquelle j'interviens, de bout en bout.",
+    ),
+    workflow: [
+      { title: s('Data', 'Données'), text: s('Collection, SQL, cleaning', 'Collecte, SQL, nettoyage') },
+      { title: s('Analysis', 'Analyse'), text: s('EDA, statistics, KPIs', 'EDA, statistiques, KPI') },
+      { title: s('Modeling', 'Modélisation'), text: s('Training, evaluation', 'Entraînement, évaluation') },
+      { title: s('API', 'API'), text: s('REST services, automation', 'Services REST, automatisation') },
+      { title: s('Application', 'Application'), text: s('Web interface, dashboards', 'Interface web, tableaux de bord') },
+    ],
     facts: {
       degree: s('Degree', 'Diplôme'),
       degreeValue: s("Master's in Data Science and Intelligent Systems", 'Master Sciences des Données et Systèmes Intelligents'),
@@ -101,6 +115,8 @@ export const ui = {
     other: s('More on GitHub', 'Autres projets sur GitHub'),
     allRepos: s('All repositories', 'Tous les dépôts'),
     diagramAlt: s('Processing pipeline', 'Chaîne de traitement'),
+    input: s('Input', 'Entrée'),
+    output: s('Output', 'Sortie'),
   },
   education: {
     eyebrow: s('Education', 'Formation'),

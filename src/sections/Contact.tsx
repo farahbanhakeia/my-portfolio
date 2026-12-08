@@ -135,7 +135,7 @@ export default function Contact() {
 
             <button
               type="submit"
-              className="mt-6 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-accent-bright px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-blue-400 hover:-translate-y-0.5 cursor-pointer"
+              className="mt-6 inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-accent-bright px-6 py-3.5 text-sm font-semibold text-white transition hover:brightness-110 hover:-translate-y-0.5 cursor-pointer"
             >
               <Send size={15} aria-hidden="true" />
               {t(c.send)}
