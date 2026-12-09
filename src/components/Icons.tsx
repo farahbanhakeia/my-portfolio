@@ -76,6 +76,8 @@ const TECH_PATHS: Record<string, string> = {
   Linux: siLinux.path,
   'API Testing': siPostman.path,
   'CI/CD fundamentals': siGithubactions.path,
+  'GitHub Actions': siGithubactions.path,
+  Mongoose: siMongodb.path,
 }
 
 export function TechIcon({ name, size = 14, className }: IconProps & { name: string }) {

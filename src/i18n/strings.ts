@@ -90,7 +90,7 @@ export const ui = {
     title: s('Professional experience', 'Expérience professionnelle'),
     more: s('Show all missions', 'Voir toutes les missions'),
     less: s('Show fewer', 'Réduire'),
-    tech: s('Technologies', 'Technologies'),
+    tech: s('Technologies used', 'Technologies utilisées'),
   },
   skills: {
     eyebrow: s('Technical skills', 'Compétences techniques'),

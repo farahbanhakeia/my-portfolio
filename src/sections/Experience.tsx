@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { TechIcon } from '../components/Icons'
 import Reveal from '../components/Reveal'
 import SectionHeading from '../components/SectionHeading'
 import { experiences } from '../data/experience'
@@ -69,13 +70,20 @@ function ExperienceCard({ exp }: { exp: ExperienceItem }) {
         </button>
       )}
 
-      <ul className="mt-6 pt-5 border-t border-line flex flex-wrap gap-2" aria-label={t(ui.experience.tech)}>
-        {exp.technologies.map(tech => (
-          <li key={tech} className="rounded-md bg-surface border border-line px-2.5 py-1 font-mono text-[11px] text-body">
-            {tech}
-          </li>
-        ))}
-      </ul>
+      <div className="mt-6 pt-5 border-t border-line">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-muted">{t(ui.experience.tech)}</h4>
+        <ul className="mt-3 flex flex-wrap gap-2">
+          {exp.technologies.map(tech => (
+            <li
+              key={tech}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-[12.5px] font-medium text-ink"
+            >
+              <TechIcon name={tech} className="text-accent" />
+              {tech}
+            </li>
+          ))}
+        </ul>
+      </div>
     </article>
   )
 }

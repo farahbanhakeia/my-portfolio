@@ -18,56 +18,6 @@ export interface Experience {
 
 export const experiences: Experience[] = [
   {
-    id: 'gotoschool',
-    company: 'GoToSchool',
-    monogram: 'GS',
-    role: { en: 'Junior AI Engineer', fr: 'Ingénieure IA Junior' },
-    period: { en: '2024 – 2026', fr: '2024 – 2026' },
-    summary: {
-      en: 'Data and AI work for a digital education platform, from data preparation to intelligent features shipped inside the product.',
-      fr: "Travail data et IA pour une plateforme numérique éducative, de la préparation des données aux fonctionnalités intelligentes intégrées au produit.",
-    },
-    missions: [
-      {
-        en: 'Extracted, cleaned and prepared data with Python and SQL.',
-        fr: 'Exploitation, nettoyage et préparation des données avec Python et SQL.',
-      },
-      {
-        en: 'Carried out exploratory and statistical analyses.',
-        fr: "Réalisation d'analyses exploratoires et statistiques.",
-      },
-      {
-        en: 'Identified trends, anomalies and relevant variables.',
-        fr: 'Identification des tendances, anomalies et variables pertinentes.',
-      },
-      {
-        en: 'Took part in developing, training and evaluating Machine Learning models.',
-        fr: "Participation au développement, à l'entraînement et à l'évaluation de modèles de Machine Learning.",
-      },
-      {
-        en: 'Automated data processing workflows.',
-        fr: 'Automatisation des traitements de données.',
-      },
-      {
-        en: 'Developed APIs and integrated intelligent features into applications.',
-        fr: "Développement d'API et intégration de fonctionnalités intelligentes dans des applications.",
-      },
-      {
-        en: 'Designed indicators and visualizations to track performance.',
-        fr: "Conception d'indicateurs et de visualisations pour le suivi des performances.",
-      },
-      {
-        en: 'Contributed to the design and improvement of a digital education platform.',
-        fr: "Participation à la conception et à l'amélioration d'une plateforme numérique éducative.",
-      },
-      {
-        en: 'Collaborated on digital solutions dedicated to learning and educational support.',
-        fr: "Collaboration technique autour de solutions digitales dédiées à l'apprentissage et à l'accompagnement pédagogique.",
-      },
-    ],
-    technologies: ['Python', 'SQL', 'Machine Learning', 'Data Analysis', 'REST API', 'Web Development'],
-  },
-  {
     id: 'cmc',
     company: 'CMC Oriental',
     monogram: 'CMC',
@@ -109,7 +59,10 @@ export const experiences: Experience[] = [
         fr: "Collaboration avec l'équipe technique selon une approche Agile.",
       },
     ],
-    technologies: ['Python', 'CSP', 'MongoDB', 'REST API', 'React', 'Node.js', 'Express.js', 'Git'],
+    technologies: [
+      'Python', 'CSP', 'JavaScript', 'React', 'Node.js', 'Express.js', 'MongoDB', 'Mongoose',
+      'REST API', 'JWT', 'Docker', 'GitHub Actions', 'Git', 'Agile',
+    ],
   },
   {
     id: 'marsa',
@@ -149,6 +102,8 @@ export const experiences: Experience[] = [
         fr: 'Contribution à des activités de développement logiciel.',
       },
     ],
-    technologies: ['SQL', 'Power BI', 'Data Analysis', 'PostgreSQL', 'Angular', 'Spring Boot'],
+    technologies: [
+      'SQL', 'PostgreSQL', 'Power BI', 'Data Analysis', 'KPI', 'Java', 'Spring Boot', 'Angular', 'REST API',
+    ],
   },
 ]
